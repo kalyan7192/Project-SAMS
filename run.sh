@@ -4,7 +4,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-if [[ -f "atlas-credentials.env" ]]; then
+if [[ -f ".env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source ".env"
+  set +a
+elif [[ -f "atlas-credentials.env" ]]; then
   set -a
   # shellcheck disable=SC1091
   source "atlas-credentials.env"
@@ -13,7 +18,7 @@ fi
 
 if [[ -z "${MONGODB_URI:-}" ]]; then
   echo "ERROR: MONGODB_URI environment variable is not set."
-  echo "Set MONGODB_URI in your shell or create atlas-credentials.env based on .env.example."
+  echo "Set MONGODB_URI in your shell or create .env based on .env.example."
   exit 1
 fi
 

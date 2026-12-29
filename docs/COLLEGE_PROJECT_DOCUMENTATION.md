@@ -30,7 +30,7 @@ Manual attendance tracking creates problems including:
 | Backend Framework | Spring Boot 3.4.5 (Spring MVC, Validation) |
 | Build Tool | Apache Maven 3.9+ |
 | Database | MongoDB Atlas (Spring Data MongoDB) |
-| Security | Spring Security 6 + BCrypt (strength 12) + CSRF |
+| Security | Spring Security 6 + BCrypt + CSRF |
 | Frontend | Thymeleaf, HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons |
 | Charts & Scanner | Chart.js 4.4, `html5-qrcode` (browser camera) |
 | QR Generation | Google ZXing 3.5.3 (`core` + `javase`) |
@@ -50,7 +50,7 @@ flowchart TD
     Svc["Service Layer (Business Rules & Calculations)"]
     Calc["AttendanceCalculationService / ReportService / QrSessionService"]
     Repo["Spring Data MongoDB Repositories (12)"]
-    Atlas[("MongoDB Atlas (sams_db)")]
+    Atlas[("MongoDB Atlas")]
 
     Browser --> Sec
     Sec --> Ctrl
@@ -102,13 +102,13 @@ $$\text{Attendance \%} = \frac{\text{PRESENT} + \text{LATE}}{\text{Conducted Ses
 
 ## 7. Security & QR Check-In Workflow
 
-- **Authentication**: Spring Security form login accepting username or email; passwords hashed using `BCryptPasswordEncoder(12)`.
+- **Authentication**: Spring Security form login accepting username or email; passwords hashed using `BCryptPasswordEncoder`.
 - **No Hardcoded Credentials**: MongoDB credentials come exclusively from `MONGODB_URI` environment variable. Initial admin creation uses either env vars (`SAMS_ADMIN_USERNAME`/`SAMS_ADMIN_PASSWORD`) or the one-time `/setup` browser wizard (automatically locked after the first admin is stored).
 - **CSRF Protection**: Enabled on all state-changing `POST` endpoints.
 - **Role-Based Access**: Enforced centrally in `SecurityConfig` and `AccessControlService` (prevents horizontal privilege escalation between students or unassigned teacher classes).
 - **QR Attendance Flow**:
   1. Teacher/Admin creates a QR session with configurable expiry (1–30 min) and optional late window.
-  2. Server generates a 32-byte `SecureRandom` token, stores only its **SHA-256 hash** in `qr_sessions`, and renders a ZXing PNG QR code.
+  2. Server generates a cryptographically random token (`SecureRandom`), stores only its **SHA-256 hash** in `qr_sessions`, and renders a ZXing PNG QR code.
   3. Student scans the QR code (or enters the short session code).
   4. Server validates: token exists, session active, not expired, not a holiday, student belongs to session's class, and no duplicate attendance record exists (reinforced by unique compound MongoDB index `uk_attendance_session`).
   5. Records attendance with `source = QR`, logs activity, increments scan count, and triggers low-attendance alert check.

@@ -2,8 +2,11 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-if exist "atlas-credentials.env" (
-    for /f "usebackq tokens=1,* delims==" %%A in ("atlas-credentials.env") do (
+set "ENV_FILE="
+if exist ".env" set "ENV_FILE=.env"
+if "%ENV_FILE%"=="" if exist "atlas-credentials.env" set "ENV_FILE=atlas-credentials.env"
+if not "%ENV_FILE%"=="" (
+    for /f "usebackq tokens=1,* delims==" %%A in ("%ENV_FILE%") do (
         set "line=%%A"
         if not "!line:~0,1!"=="#" (
             set "val=%%~B"
@@ -14,7 +17,7 @@ if exist "atlas-credentials.env" (
 
 if "%MONGODB_URI%"=="" (
     echo ERROR: MONGODB_URI environment variable is not set.
-    echo Set MONGODB_URI in your environment or create atlas-credentials.env from .env.example.
+    echo Set MONGODB_URI in your environment or create .env from .env.example.
     exit /b 1
 )
 

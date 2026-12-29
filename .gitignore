@@ -2,18 +2,41 @@
 target/
 !.mvn/wrapper/maven-wrapper.jar
 
-# Secrets & Environment Files (NEVER commit credentials)
+# Secrets, Credentials & Environment Files (NEVER commit secrets)
 *.env
 .env
 .env.*
 !.env.example
-atlas-credentials.env
+*credentials*
+secrets.*
+application-local.properties
+application-local.yml
+application-secret.properties
+application-secret.yml
 
-# IDE & OS
+# Certificates & Private Keys
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.crt
+
+# IDE, OS & Temporary Files
 .DS_Store
+Thumbs.db
 *.iml
 .idea/
 .classpath
 .project
 .settings/
 *.log
+*.tmp
+*.bak
+*.orig
+*.swp
+*.dump
+
+# Generated local exports
+exports/
+uploads/
