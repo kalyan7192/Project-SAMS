@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body class="auth-body">
+<div class="auth-shell row g-0">
+    <!-- Left Showcase Panel -->
+    <div class="col-lg-6 auth-showcase d-none d-lg-flex">
+        <div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="sams-brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                        <path d="M9 16l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="fw-bold fs-5 lh-sm">SAMS Portal</div>
+                    <div class="small text-white-50" th:text="${institutionName}">College Department Portal</div>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-2">Smart Academic Attendance Platform</h2>
+            <p class="small text-white-50 mb-4">Track sessions, manage leave approvals, prevent proxy check-ins, and generate audit-ready PDF &amp; Excel reports backed by MongoDB Atlas.</p>
+
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-qr-code-scan"></i></div>
+                <div class="small">
+                    <div class="fw-semibold">Time-Limited QR Attendance</div>
+                    <div class="text-white-50">ZXing-generated expiring QR tokens with SHA-256 hashing.</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="small">
+                    <div class="fw-semibold">Live Database Analytics</div>
+                    <div class="text-white-50">Trends, class comparisons, and low-attendance alerts.</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                <div class="small">
+                    <div class="fw-semibold">OpenPDF &amp; Apache POI Reports</div>
+                    <div class="text-white-50">One-click printable PDF summaries and .xlsx exports.</div>
+                </div>
+            </div>
+        </div>
+        <div class="small text-white-50 pt-3 border-top border-light border-opacity-10">
+            Role-based access for Administrators, Teachers &amp; Students
+        </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="col-lg-6 auth-form-panel d-flex flex-column justify-content-center">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex d-lg-none align-items-center gap-2">
+                <div class="sams-brand-icon" style="width:36px;height:36px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+                        <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                        <path d="M9 16l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <span class="fw-bold">SAMS</span>
+            </div>
+            <div class="ms-auto">
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle dark mode">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+            </div>
+        </div>
+
+        <h1 class="h3 fw-bold mb-1">Sign in</h1>
+        <p class="text-muted small mb-4">Enter your account credentials to continue to your dashboard.</p>
+
+        <div th:if="${needsSetup}" class="alert alert-warning small d-flex align-items-center gap-2">
+            <i class="bi bi-shield-exclamation fs-5"></i>
+            <div>No administrator account found yet.
+                <a th:href="@{/setup}" class="fw-semibold alert-link">Run First-Time Setup</a>
+            </div>
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger small py-2 d-flex align-items-center gap-2">
+            <i class="bi bi-x-circle-fill"></i> Invalid username/email or password.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success small py-2 d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill"></i> You have been signed out safely.
+        </div>
+        <div th:if="${successMessage}" class="alert alert-success small py-2" th:text="${successMessage}"></div>
+        <div th:if="${infoMessage}" class="alert alert-info small py-2" th:text="${infoMessage}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold" for="username">Username or Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-body-tertiary"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" name="username"
+                           placeholder="Enter username or email" required autofocus>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-semibold" for="password">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-body-tertiary"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="Enter password" required>
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+            <span class="text-muted small"><i class="bi bi-shield-lock me-1 text-success"></i>Secured with Spring Security &amp; BCrypt</span>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

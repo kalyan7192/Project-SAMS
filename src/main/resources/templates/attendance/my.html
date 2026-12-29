@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Attendance')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card mb-4">
+                <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1" th:text="${student.fullName + ' (' + student.rollNumber + ')'}">Student</h2>
+                        <div class="small text-muted" th:text="${classRoom?.displayName ?: ''}">Class</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/reports/pdf/student}" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-pdf me-1"></i>Download PDF</a>
+                        <a th:href="@{/reports/excel/student}" class="btn btn-sm btn-outline-success"><i class="bi bi-file-excel me-1"></i>Export Excel</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body text-center">
+                        <div class="kpi-label">Overall %</div>
+                        <div class="kpi-value" th:classappend="${overall.lowAttendance} ? 'text-danger' : 'text-success'"
+                             th:text="${overall.hasConductedSessions ? #numbers.formatDecimal(overall.percentage,1,1) + '%' : 'N/A'}">0%</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body text-center">
+                        <div class="kpi-label">Present + Late</div>
+                        <div class="kpi-value text-primary" th:text="${overall.attendedCount}">0</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body text-center">
+                        <div class="kpi-label">Absent</div>
+                        <div class="kpi-value text-danger" th:text="${overall.absentCount}">0</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body text-center">
+                        <div class="kpi-label">Leave Excluded</div>
+                        <div class="kpi-value text-info" th:text="${overall.approvedLeaveSessions}">0</div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Subject-wise Attendance Breakdown</div>
+                <div class="card-body p-0">
+                    <div th:if="${#lists.isEmpty(subjectSummaries)}" class="empty-state">
+                        <i class="bi bi-journal"></i><p class="mb-0">No subject records available yet.</p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(subjectSummaries)}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead class="table-light">
+                            <tr><th>Code</th><th>Subject</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave Excl.</th><th>Conducted</th><th>Attendance %</th><th>Standing</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="dto : ${subjectSummaries}">
+                                <td class="fw-bold" th:text="${dto.subjectCode}">CS</td>
+                                <td th:text="${dto.subjectName}">Subject</td>
+                                <td th:text="${dto.summary.presentCount}">0</td>
+                                <td th:text="${dto.summary.lateCount}">0</td>
+                                <td th:text="${dto.summary.absentCount}">0</td>
+                                <td th:text="${dto.summary.approvedLeaveSessions}">0</td>
+                                <td th:text="${dto.summary.conductedSessions}">0</td>
+                                <td class="fw-bold" th:classappend="${dto.summary.lowAttendance} ? 'text-danger' : 'text-success'"
+                                    th:text="${dto.summary.hasConductedSessions ? #numbers.formatDecimal(dto.summary.percentage,1,1) + '%' : 'N/A'}">0%</td>
+                                <td>
+                                    <span th:if="${!dto.summary.hasConductedSessions}" class="badge bg-secondary-subtle text-secondary">No Data</span>
+                                    <span th:if="${dto.summary.hasConductedSessions && dto.summary.lowAttendance}" class="badge bg-danger-subtle text-danger">Low Attendance</span>
+                                    <span th:if="${dto.summary.hasConductedSessions && !dto.summary.lowAttendance}" class="badge bg-success-subtle text-success">Good</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

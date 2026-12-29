@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Initial Admin Setup')}"></head>
+<body class="auth-body">
+<div class="auth-shell auth-shell-setup row g-0">
+    <!-- Left Showcase Panel -->
+    <div class="col-lg-5 auth-showcase d-none d-lg-flex">
+        <div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="sams-brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="fw-bold fs-5 lh-sm">Initial Setup</div>
+                    <div class="small text-white-50">SAMS Security Wizard</div>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-2">Secure First-Run Configuration</h2>
+            <p class="small text-white-50 mb-4">No administrator exists in MongoDB Atlas yet. Create the primary account below to unlock the portal.</p>
+
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-lock-fill"></i></div>
+                <div class="small">
+                    <div class="fw-semibold">BCrypt Cost-12 Hashing</div>
+                    <div class="text-white-50">Passwords are never stored in plain text.</div>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="auth-feature-icon"><i class="bi bi-shield-check"></i></div>
+                <div class="small">
+                    <div class="fw-semibold">Auto-Lock After Creation</div>
+                    <div class="text-white-50">This setup route permanently disables itself once an Admin is created.</div>
+                </div>
+            </div>
+        </div>
+        <div class="small text-white-50 pt-3 border-top border-light border-opacity-10">
+            Zero hardcoded credentials &middot; MongoDB Atlas connected
+        </div>
+    </div>
+
+    <!-- Right Setup Form -->
+    <div class="col-lg-7 auth-form-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary-subtle text-primary fw-semibold">Step 1 of 1 &middot; Administrator Account</span>
+            <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle dark mode">
+                <i class="bi bi-moon-stars"></i>
+            </button>
+        </div>
+
+        <h1 class="h3 fw-bold mb-1">First-Run Administrator Setup</h1>
+        <p class="text-muted small mb-4">Create the initial ADMIN account persisted in MongoDB Atlas with BCrypt password hashing.</p>
+
+        <form th:action="@{/setup}" th:object="${setupForm}" method="post" novalidate>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold" for="fullName">Full Name</label>
+                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" placeholder="e.g., System Administrator">
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="username">Admin Username</label>
+                    <input type="text" class="form-control" id="username" th:field="*{username}" placeholder="e.g., admin">
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="email">Email Address</label>
+                    <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="e.g., admin@college.edu">
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="setupPwd">Password (min 8 chars)</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="setupPwd" th:field="*{password}" placeholder="Create strong password">
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="setupPwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="confirmPwd">Confirm Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="confirmPwd" th:field="*{confirmPassword}" placeholder="Re-enter password">
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="confirmPwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-shield-plus me-1"></i> Create Administrator Account
+            </button>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

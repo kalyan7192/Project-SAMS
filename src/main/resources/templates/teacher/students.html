@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Students')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>Students in Assigned Classes (<span th:text="${#lists.size(students)}">0</span>)</span>
+                    <form th:action="@{/teacher/students}" method="get" class="d-flex gap-2">
+                        <select name="classId" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All My Classes</option>
+                            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.displayName}"
+                                    th:selected="${c.id == selectedClassId}"></option>
+                        </select>
+                    </form>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${#lists.isEmpty(students)}" class="empty-state">
+                        <i class="bi bi-people"></i><p class="mb-0">No students found in your assigned classes.</p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(students)}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead class="table-light">
+                            <tr><th>Roll No</th><th>Student Name</th><th>Class</th><th>Email</th><th>Phone</th><th class="text-end">Attendance</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${students}">
+                                <td class="fw-bold" th:text="${s.rollNumber}">R</td>
+                                <td class="fw-semibold" th:text="${s.fullName}">Name</td>
+                                <td th:text="${classMap[s.classId]?.displayName ?: '-'}">Class</td>
+                                <td th:text="${s.email}">email</td>
+                                <td th:text="${s.phone ?: '-'}">-</td>
+                                <td class="text-end">
+                                    <a th:href="@{/students/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary">View Profile</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('QR Attendance Check-In')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><i class="bi bi-camera me-1 text-primary"></i>Scan QR Code with Camera</div>
+                        <div class="card-body text-center">
+                            <div id="qr-reader" style="width:100%;max-width:380px;margin:0 auto;"></div>
+                            <button type="button" id="startCamBtn" class="btn btn-outline-primary mt-3">
+                                <i class="bi bi-camera-video me-1"></i>Start Camera Scanner
+                            </button>
+                            <div id="scanStatus" class="small text-muted mt-2">Point your camera at the instructor's QR code.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header"><i class="bi bi-keyboard me-1 text-primary"></i>Enter Short Session Code</div>
+                        <div class="card-body">
+                            <p class="small text-muted">If your device does not have a camera, enter the 6-character code or paste the check-in URL displayed on the classroom screen.</p>
+                            <form th:action="@{/qr/check-in}" method="post" id="checkInForm">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Session Code or QR Link *</label>
+                                    <input type="text" class="form-control form-control-lg font-monospace text-uppercase"
+                                           name="codeOrToken" id="codeOrToken" placeholder="e.g., A7K9PQ" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                    <i class="bi bi-check2-circle me-1"></i>Mark My Attendance
+                                </button>
+                            </form>
+                            <hr class="my-4">
+                            <div class="small text-muted">
+                                <i class="bi bi-shield-lock me-1 text-success"></i>
+                                Security checks verify: active session, non-expired timestamp, class enrollment, holiday exclusion, and duplicate prevention.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    document.getElementById('startCamBtn')?.addEventListener('click', () => {
+        const status = document.getElementById('scanStatus');
+        if (typeof Html5Qrcode === 'undefined') {
+            status.textContent = 'Camera scanner library unavailable offline. Please use the short session code form.';
+            return;
+        }
+        const scanner = new Html5Qrcode('qr-reader');
+        scanner.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+                scanner.stop().catch(() => {});
+                document.getElementById('codeOrToken').value = decodedText;
+                document.getElementById('checkInForm').submit();
+            },
+            () => {}
+        ).catch(err => {
+            status.textContent = 'Could not access camera (' + err + '). Enter the short code instead.';
+        });
+    });
+</script>
+</body>
+</html>

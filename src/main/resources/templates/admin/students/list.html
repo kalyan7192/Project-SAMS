@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Students')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <form th:action="@{/admin/students}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold mb-1">Search</label>
+                            <input type="text" name="q" class="form-control" th:value="${q}" placeholder="Roll number, name, or email...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Filter by Class</label>
+                            <select name="classId" class="form-select">
+                                <option value="">All Classes</option>
+                                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.displayName}"
+                                        th:selected="${c.id == selectedClassId}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+                            <a th:href="@{/admin/students/new}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Add</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Students (<span th:text="${studentsPage.totalElements}">0</span>)</span>
+                    <a th:href="@{/admin/students/new}" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle me-1"></i>New Student</a>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${studentsPage.isEmpty()}" class="empty-state">
+                        <i class="bi bi-mortarboard"></i>
+                        <p class="mb-2">No students found in MongoDB.</p>
+                        <a th:href="@{/admin/students/new}" class="btn btn-sm btn-primary">Add First Student</a>
+                    </div>
+                    <div th:unless="${studentsPage.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Roll No</th><th>Student Name</th><th>Class</th><th>Email</th><th>Sem</th><th>Status</th><th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${studentsPage.content}">
+                                <td class="fw-bold" th:text="${s.rollNumber}">CS001</td>
+                                <td><a th:href="@{/students/{id}(id=${s.id})}" class="text-decoration-none fw-semibold" th:text="${s.fullName}">Name</a></td>
+                                <td th:text="${classMap[s.classId]?.displayName ?: '-'}">Class</td>
+                                <td th:text="${s.email}">email</td>
+                                <td th:text="${s.semester}">1</td>
+                                <td>
+                                    <span class="badge" th:classappend="${s.active} ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'"
+                                          th:text="${s.active ? 'Active' : 'Inactive'}">Active</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/students/{id}(id=${s.id})}" class="btn btn-sm btn-outline-info" title="Attendance Profile"><i class="bi bi-graph-up"></i></a>
+                                    <a th:href="@{/admin/students/{id}/edit(id=${s.id})}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    <form th:action="@{/admin/students/{id}/toggle-active(id=${s.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm" th:classappend="${s.active} ? 'btn-outline-warning' : 'btn-outline-success'"
+                                                th:title="${s.active ? 'Deactivate' : 'Activate'}">
+                                            <i class="bi" th:classappend="${s.active} ? 'bi-pause-circle' : 'bi-play-circle'"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${studentsPage.totalPages > 1}">
+                    <span class="small text-muted">Page <span th:text="${studentsPage.number + 1}">1</span> of <span th:text="${studentsPage.totalPages}">1</span></span>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" th:classappend="${studentsPage.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/students(page=${studentsPage.number - 1},q=${q},classId=${selectedClassId})}">Prev</a>
+                        </li>
+                        <li class="page-item" th:classappend="${studentsPage.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/students(page=${studentsPage.number + 1},q=${q},classId=${selectedClassId})}">Next</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

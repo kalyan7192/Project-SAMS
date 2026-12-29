@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Attendance')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card" style="max-width:680px;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Edit Attendance Record (Audit Logged)</span>
+                    <a th:href="@{/attendance/records}" class="btn btn-sm btn-outline-secondary">&larr; Back</a>
+                </div>
+                <div class="card-body">
+                    <div class="bg-light rounded p-3 mb-4 small">
+                        <div><strong>Student:</strong> <span th:text="${student?.fullName + ' (' + student?.rollNumber + ')'}"></span></div>
+                        <div><strong>Class / Subject:</strong> <span th:text="${classRoom?.displayName + ' | ' + subject?.displayName}"></span></div>
+                        <div><strong>Date &amp; Session:</strong> <span th:text="${record.date + ' — Session ' + record.sessionNumber}"></span></div>
+                        <div><strong>Current Status:</strong> <span class="badge" th:classappend="${'status-badge-' + record.status.name()}" th:text="${record.status.displayName}"></span></div>
+                    </div>
+
+                    <form th:action="@{/attendance/{id}/edit(id=${record.id})}" th:object="${editForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">New Status *</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option th:each="st : ${statuses}" th:value="${st.name()}" th:text="${st.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Reason for Change * (Saved to Audit Log)</label>
+                            <textarea class="form-control" rows="2" th:field="*{reason}" placeholder="e.g., Student arrived with permission slip"></textarea>
+                            <div class="text-danger small" th:errors="*{reason}"></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Remarks (Optional)</label>
+                            <input type="text" class="form-control" th:field="*{remarks}">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Update</button>
+                            <a th:href="@{/attendance/{id}/history(id=${record.id})}" class="btn btn-outline-secondary">View History</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

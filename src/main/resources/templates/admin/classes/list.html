@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Classes')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>Classes (<span th:text="${classesPage.totalElements}">0</span>)</span>
+                    <div class="d-flex gap-2">
+                        <form th:action="@{/admin/classes}" method="get" class="d-flex gap-2">
+                            <input type="text" name="q" class="form-control form-control-sm" th:value="${q}" placeholder="Search...">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+                        </form>
+                        <a th:href="@{/admin/classes/new}" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle me-1"></i>New Class</a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${classesPage.isEmpty()}" class="empty-state">
+                        <i class="bi bi-building"></i>
+                        <p class="mb-2">No classes found.</p>
+                        <a th:href="@{/admin/classes/new}" class="btn btn-sm btn-primary">Create First Class</a>
+                    </div>
+                    <div th:unless="${classesPage.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead class="table-light">
+                            <tr><th>Class</th><th>Department</th><th>Year / Sem</th><th>Class Teacher</th><th>Students</th><th>Status</th><th class="text-end">Actions</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${classesPage.content}">
+                                <td class="fw-bold" th:text="${c.name + ' - ' + c.section}">CS - A</td>
+                                <td th:text="${c.department}">Dept</td>
+                                <td th:text="${c.academicYear + ' / Sem ' + c.semester}">2026-27</td>
+                                <td th:text="${c.classTeacherId != null ? (teacherMap[c.classTeacherId]?.fullName ?: '-') : 'Unassigned'}">Teacher</td>
+                                <td><span class="badge bg-info-subtle text-info" th:text="${(studentCounts[c.id] ?: 0) + ' / ' + c.capacity}">0</span></td>
+                                <td><span class="badge" th:classappend="${c.active} ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'"
+                                          th:text="${c.active ? 'Active' : 'Inactive'}">Active</span></td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/admin/classes/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                    <form th:action="@{/admin/classes/{id}/delete(id=${c.id})}" method="post" class="d-inline" data-confirm="Remove or deactivate this class?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

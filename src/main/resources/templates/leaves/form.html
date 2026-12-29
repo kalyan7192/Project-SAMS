@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apply for Leave')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card" style="max-width:640px;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Submit Leave Request</span>
+                    <a th:href="@{/leaves}" class="btn btn-sm btn-outline-secondary">&larr; Back</a>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info small py-2">
+                        Approved leave sessions are automatically excluded from your conducted-session denominator when calculating attendance percentage.
+                    </div>
+                    <form th:action="@{/leaves/new}" th:object="${leaveForm}" method="post" novalidate>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Start Date *</label>
+                                <input type="date" th:field="*{startDate}" class="form-control">
+                                <div class="text-danger small" th:errors="*{startDate}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">End Date *</label>
+                                <input type="date" th:field="*{endDate}" class="form-control">
+                                <div class="text-danger small" th:errors="*{endDate}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Subject Scope (Optional)</label>
+                            <select th:field="*{subjectId}" class="form-select">
+                                <option value="">Full Day (All Subjects)</option>
+                                <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Reason *</label>
+                            <textarea th:field="*{reason}" rows="3" class="form-control" placeholder="Provide a clear reason for your leave request"></textarea>
+                            <div class="text-danger small" th:errors="*{reason}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Submit Request</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

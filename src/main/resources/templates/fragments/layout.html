@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <title th:text="${(title != null ? title : pageTitle) + ' | SAMS'}">SAMS</title>
+    <script>
+        (function () {
+            var t = localStorage.getItem('sams-theme');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/sams.css}" rel="stylesheet">
+</head>
+<body>
+
+<div th:fragment="sidebar" class="sams-sidebar" id="samsSidebar">
+    <div class="sams-brand d-flex align-items-center gap-3">
+        <div class="sams-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <path d="M9 16l2 2 4-4"></path>
+            </svg>
+        </div>
+        <div class="overflow-hidden">
+            <div class="fw-bold text-white fs-6 lh-sm">SAMS Portal</div>
+            <div class="small text-secondary text-truncate" style="max-width: 170px;" th:text="${institutionName}">College Portal</div>
+        </div>
+    </div>
+
+    <nav class="nav flex-column flex-grow-1 pb-3">
+        <div class="sams-nav-section">Overview</div>
+        <a class="nav-link" th:classappend="${#strings.contains(currentPath, '/dashboard')} ? 'active' : ''"
+           th:href="@{/dashboard}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link" th:classappend="${currentPath == '/attendance/calendar'} ? 'active' : ''"
+           th:href="@{/attendance/calendar}">
+            <i class="bi bi-calendar3"></i><span>Attendance Calendar</span>
+        </a>
+        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/timetables')} ? 'active' : ''"
+           th:href="@{/timetables}">
+            <i class="bi bi-clock-history"></i><span>Timetable</span>
+        </a>
+
+        <!-- ADMIN -->
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <div class="sams-nav-section">Administration</div>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/students')} ? 'active' : ''"
+               th:href="@{/admin/students}">
+                <i class="bi bi-mortarboard"></i><span>Students</span>
+            </a>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/teachers')} ? 'active' : ''"
+               th:href="@{/admin/teachers}">
+                <i class="bi bi-person-badge"></i><span>Teachers</span>
+            </a>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/classes')} ? 'active' : ''"
+               th:href="@{/admin/classes}">
+                <i class="bi bi-building"></i><span>Classes</span>
+            </a>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/subjects')} ? 'active' : ''"
+               th:href="@{/admin/subjects}">
+                <i class="bi bi-book"></i><span>Subjects</span>
+            </a>
+        </th:block>
+
+        <!-- TEACHER -->
+        <th:block sec:authorize="hasRole('TEACHER')">
+            <div class="sams-nav-section">Teaching</div>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/teacher/students')} ? 'active' : ''"
+               th:href="@{/teacher/students}">
+                <i class="bi bi-people"></i><span>My Students</span>
+            </a>
+        </th:block>
+
+        <!-- ATTENDANCE -->
+        <div class="sams-nav-section">Attendance</div>
+        <th:block sec:authorize="hasAnyRole('ADMIN','TEACHER')">
+            <a class="nav-link" th:classappend="${currentPath == '/attendance/mark'} ? 'active' : ''"
+               th:href="@{/attendance/mark}">
+                <i class="bi bi-check2-square"></i><span>Mark Attendance</span>
+            </a>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/qr/sessions')} ? 'active' : ''"
+               th:href="@{/qr/sessions}">
+                <i class="bi bi-qr-code"></i><span>QR Sessions</span>
+            </a>
+            <a class="nav-link" th:classappend="${currentPath == '/attendance/low'} ? 'active' : ''"
+               th:href="@{/attendance/low}">
+                <i class="bi bi-exclamation-triangle"></i><span>Low Attendance</span>
+            </a>
+        </th:block>
+        <th:block sec:authorize="hasRole('STUDENT')">
+            <a class="nav-link" th:classappend="${currentPath == '/attendance/my'} ? 'active' : ''"
+               th:href="@{/attendance/my}">
+                <i class="bi bi-bar-chart-line"></i><span>My Attendance</span>
+            </a>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/qr/scan')} ? 'active' : ''"
+               th:href="@{/qr/scan}">
+                <i class="bi bi-qr-code-scan"></i><span>QR Check-In</span>
+            </a>
+        </th:block>
+        <a class="nav-link" th:classappend="${currentPath == '/attendance/records'} ? 'active' : ''"
+           th:href="@{/attendance/records}">
+            <i class="bi bi-table"></i><span>Records &amp; History</span>
+        </a>
+
+        <!-- REQUESTS & REPORTS -->
+        <div class="sams-nav-section">Services</div>
+        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/leaves')} ? 'active' : ''"
+           th:href="@{/leaves}">
+            <i class="bi bi-envelope-paper"></i><span>Leave Requests</span>
+        </a>
+        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/holidays')} ? 'active' : ''"
+           th:href="@{/holidays}">
+            <i class="bi bi-calendar-heart"></i><span>Holidays</span>
+        </a>
+        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/reports')} ? 'active' : ''"
+           th:href="@{/reports}">
+            <i class="bi bi-file-earmark-arrow-down"></i><span>Reports &amp; Exports</span>
+        </a>
+        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/notifications')} ? 'active' : ''"
+           th:href="@{/notifications}">
+            <i class="bi bi-bell"></i>
+            <span class="flex-grow-1">Notifications</span>
+            <span th:if="${unreadNotificationCount > 0}" class="badge rounded-pill bg-danger"
+                  th:text="${unreadNotificationCount}">0</span>
+        </a>
+
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <div class="sams-nav-section">System</div>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/activity-logs')} ? 'active' : ''"
+               th:href="@{/admin/activity-logs}">
+                <i class="bi bi-shield-check"></i><span>Activity Logs</span>
+            </a>
+            <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/admin/settings')} ? 'active' : ''"
+               th:href="@{/admin/settings}">
+                <i class="bi bi-gear"></i><span>Settings &amp; DB</span>
+            </a>
+        </th:block>
+    </nav>
+
+    <div class="p-3 border-top border-secondary border-opacity-25">
+        <a th:href="@{/profile}" class="d-flex align-items-center gap-2 text-decoration-none text-white mb-2">
+            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                 style="width:36px;height:36px;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.fullName,0,1).toUpperCase() : 'U'}">U</div>
+            <div class="overflow-hidden">
+                <div class="small fw-semibold text-truncate" th:text="${currentUser?.fullName}">User</div>
+                <div class="text-secondary" style="font-size:0.72rem;" th:text="${currentUser?.role?.displayName}">Role</div>
+            </div>
+        </a>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-light w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+            </button>
+        </form>
+    </div>
+</div>
+
+<header th:fragment="topbar" class="sams-topbar d-flex align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" id="sidebarToggle" aria-label="Toggle Menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+            <h1 class="h5 mb-0 fw-bold" th:text="${pageTitle != null ? pageTitle : 'Dashboard'}">Dashboard</h1>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="d-none d-md-inline-flex align-items-center gap-2 small text-muted border rounded-pill px-3 py-1">
+            <span class="sams-live-dot"></span> MongoDB Atlas Live
+        </span>
+        <button type="button" class="theme-toggle-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle dark mode">
+            <i class="bi bi-moon-stars"></i>
+        </button>
+        <a th:href="@{/notifications}" class="theme-toggle-btn position-relative text-decoration-none" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span th:if="${unreadNotificationCount > 0}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="font-size:0.65rem;"
+                  th:text="${unreadNotificationCount}">0</span>
+        </a>
+        <span class="role-pill d-none d-sm-inline-block"
+              th:classappend="${currentRole == 'ADMIN'} ? 'bg-danger-subtle text-danger' : (${currentRole == 'TEACHER'} ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success')"
+              th:text="${currentRole}">ROLE</span>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show auto-dismiss d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${infoMessage}" class="alert alert-info alert-dismissible fade show auto-dismiss d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <span th:text="${infoMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="sams-footer d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Student Attendance Management System (SAMS) &middot; Persisted in MongoDB Atlas</span>
+    <span>Formula: (PRESENT + LATE) &divide; Conducted Sessions &times; 100</span>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/sams.js}"></script>
+</th:block>
+
+</body>
+</html>

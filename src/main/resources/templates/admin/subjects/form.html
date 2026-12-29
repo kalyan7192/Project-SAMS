@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit ? 'Edit Subject' : 'Add Subject'})}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${isEdit ? 'Edit Subject' : 'Create Subject'}">Subject</span>
+                    <a th:href="@{/admin/subjects}" class="btn btn-sm btn-outline-secondary">&larr; Back</a>
+                </div>
+                <div class="card-body">
+                    <form th:action="${isEdit ? '/admin/subjects/' + subjectForm.id + '/edit' : '/admin/subjects/new'}"
+                          th:object="${subjectForm}" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Subject Code *</label>
+                                <input type="text" class="form-control" th:field="*{code}" placeholder="CS401">
+                                <div class="text-danger small" th:errors="*{code}"></div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold">Subject Name *</label>
+                                <input type="text" class="form-control" th:field="*{name}" placeholder="Data Structures & Algorithms">
+                                <div class="text-danger small" th:errors="*{name}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Department *</label>
+                                <input type="text" class="form-control" th:field="*{department}">
+                                <div class="text-danger small" th:errors="*{department}"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Semester</label>
+                                <input type="number" class="form-control" th:field="*{semester}" min="1" max="12">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Credits</label>
+                                <input type="number" class="form-control" th:field="*{credits}" min="1" max="10">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Primary Teacher</label>
+                                <select class="form-select" th:field="*{teacherId}">
+                                    <option value="">-- Optional --</option>
+                                    <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.fullName + ' (' + t.employeeId + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Assigned Classes</label>
+                                <div class="border rounded p-2">
+                                    <div th:if="${#lists.isEmpty(classes)}" class="text-muted small">No classes available yet.</div>
+                                    <div class="form-check form-check-inline" th:each="c : ${classes}">
+                                        <input class="form-check-input" type="checkbox" th:field="*{classIds}" th:value="${c.id}" th:id="${'scls_' + c.id}">
+                                        <label class="form-check-label small" th:for="${'scls_' + c.id}" th:text="${c.displayName}"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Description</label>
+                                <textarea class="form-control" rows="2" th:field="*{description}"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" th:field="*{active}" id="sActive">
+                                    <label class="form-check-label small fw-semibold" for="sActive">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Subject</button>
+                            <a th:href="@{/admin/subjects}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run SAMS (MongoDB Atlas)",
+            "request": "launch",
+            "mainClass": "com.sams.SamsApplication",
+            "projectName": "student-attendance-management-system",
+            "envFile": "${workspaceFolder}/atlas-credentials.env",
+            "env": {
+                "MONGODB_DATABASE": "sams_db",
+                "SAMS_TIMEZONE": "Asia/Kolkata"
+            }
+        },
+        {
+            "type": "java",
+            "name": "Run SAMS (With Optional Seed Profile)",
+            "request": "launch",
+            "mainClass": "com.sams.SamsApplication",
+            "projectName": "student-attendance-management-system",
+            "envFile": "${workspaceFolder}/atlas-credentials.env",
+            "args": "--spring.profiles.active=seed",
+            "env": {
+                "MONGODB_DATABASE": "sams_db",
+                "SAMS_TIMEZONE": "Asia/Kolkata"
+            }
+        }
+    ]
+}

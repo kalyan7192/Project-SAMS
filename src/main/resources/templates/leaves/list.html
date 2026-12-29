@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Leave Requests')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>Leave Requests (<span th:text="${leavesPage.totalElements}">0</span>)</span>
+                    <div class="d-flex gap-2">
+                        <form sec:authorize="hasAnyRole('ADMIN','TEACHER')" th:action="@{/leaves}" method="get" class="d-flex gap-2">
+                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">All Statuses</option>
+                                <option th:each="st : ${statuses}" th:value="${st.name()}" th:text="${st.displayName}"
+                                        th:selected="${st == selectedStatus}"></option>
+                            </select>
+                        </form>
+                        <a sec:authorize="hasRole('STUDENT')" th:href="@{/leaves/new}" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle me-1"></i>Apply for Leave</a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${leavesPage.isEmpty()}" class="empty-state">
+                        <i class="bi bi-envelope-paper"></i><p class="mb-0">No leave requests found.</p>
+                    </div>
+                    <div th:unless="${leavesPage.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead class="table-light">
+                            <tr><th sec:authorize="hasAnyRole('ADMIN','TEACHER')">Student</th><th>Dates</th><th>Scope</th><th>Reason</th><th>Status</th><th>Review</th><th class="text-end">Action</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="lr : ${leavesPage.content}">
+                                <td sec:authorize="hasAnyRole('ADMIN','TEACHER')">
+                                    <div class="fw-semibold" th:text="${studentMap[lr.studentId]?.fullName ?: '-'}">Student</div>
+                                    <div class="text-muted" th:text="${studentMap[lr.studentId]?.rollNumber ?: ''}">Roll</div>
+                                </td>
+                                <td class="text-nowrap fw-semibold" th:text="${lr.startDate + ' → ' + lr.endDate}">Dates</td>
+                                <td th:text="${lr.subjectId != null ? (subjectMap[lr.subjectId]?.code ?: 'Subject') : 'Full Day'}">Full Day</td>
+                                <td th:text="${lr.reason}">Reason</td>
+                                <td><span class="badge" th:classappend="${'status-badge-' + lr.status.name()}" th:text="${lr.status.displayName}">PENDING</span></td>
+                                <td class="text-muted">
+                                    <div th:if="${lr.reviewedByUsername != null}" th:text="${lr.reviewedByUsername}">reviewer</div>
+                                    <div th:if="${lr.reviewRemarks != null}" th:text="${lr.reviewRemarks}">remarks</div>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <th:block sec:authorize="hasAnyRole('ADMIN','TEACHER')" th:if="${lr.status.name() == 'PENDING'}">
+                                        <form th:action="@{/leaves/{id}/review(id=${lr.id})}" method="post" class="d-inline-flex gap-1 align-items-center">
+                                            <input type="text" name="reviewRemarks" class="form-control form-control-sm" style="width:120px;" placeholder="Remarks">
+                                            <button type="submit" name="decision" value="APPROVED" class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i></button>
+                                            <button type="submit" name="decision" value="REJECTED" class="btn btn-sm btn-danger" title="Reject"><i class="bi bi-x-lg"></i></button>
+                                        </form>
+                                    </th:block>
+                                    <form sec:authorize="hasRole('STUDENT')" th:if="${lr.status.name() == 'PENDING'}"
+                                          th:action="@{/leaves/{id}/cancel(id=${lr.id})}" method="post" class="d-inline" data-confirm="Cancel this leave request?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

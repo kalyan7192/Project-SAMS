@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit ? 'Edit Holiday' : 'Add Holiday'})}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card" style="max-width:600px;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${isEdit ? 'Edit Holiday' : 'Add Academic Holiday'}">Holiday</span>
+                    <a th:href="@{/holidays}" class="btn btn-sm btn-outline-secondary">&larr; Back</a>
+                </div>
+                <div class="card-body">
+                    <form th:action="${isEdit ? '/holidays/' + holidayForm.id + '/edit' : '/holidays/new'}"
+                          th:object="${holidayForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Date *</label>
+                            <input type="date" th:field="*{date}" class="form-control">
+                            <div class="text-danger small" th:errors="*{date}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Holiday Name *</label>
+                            <input type="text" th:field="*{name}" class="form-control" placeholder="e.g., Republic Day">
+                            <div class="text-danger small" th:errors="*{name}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Type *</label>
+                            <select th:field="*{type}" class="form-select">
+                                <option value="INSTITUTIONAL">Institutional</option>
+                                <option value="NATIONAL">National</option>
+                                <option value="FESTIVAL">Festival</option>
+                                <option value="EXAM_BREAK">Exam / Semester Break</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Description</label>
+                            <textarea th:field="*{description}" rows="2" class="form-control"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Holiday</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

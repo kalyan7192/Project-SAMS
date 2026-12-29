@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Attendance Calendar')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="card mb-3">
+                <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/attendance/calendar(month=${prevMonth},classId=${selectedClassId})}"><i class="bi bi-chevron-left"></i></a>
+                        <h2 class="h5 fw-bold mb-0 px-2" th:text="${monthLabel}">Month Year</h2>
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/attendance/calendar(month=${nextMonth},classId=${selectedClassId})}"><i class="bi bi-chevron-right"></i></a>
+                    </div>
+                    <form sec:authorize="hasAnyRole('ADMIN','TEACHER')" th:action="@{/attendance/calendar}" method="get" class="d-flex gap-2">
+                        <input type="hidden" name="month" th:value="${yearMonth}">
+                        <select name="classId" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Accessible Classes</option>
+                            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.displayName}"
+                                    th:selected="${c.id == selectedClassId}"></option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 mb-3 small">
+                        <span class="badge status-badge-PRESENT">Present</span>
+                        <span class="badge status-badge-LATE">Late</span>
+                        <span class="badge status-badge-ABSENT">Absent</span>
+                        <span class="badge" style="background:#ede9fe;color:#5b21b6;">Holiday</span>
+                        <span class="badge" style="background:#e0f2fe;color:#0369a1;">Approved Leave</span>
+                        <span class="badge bg-light text-dark border">Mixed Sessions</span>
+                    </div>
+                    <div class="calendar-grid mb-2">
+                        <div class="calendar-header">Mon</div>
+                        <div class="calendar-header">Tue</div>
+                        <div class="calendar-header">Wed</div>
+                        <div class="calendar-header">Thu</div>
+                        <div class="calendar-header">Fri</div>
+                        <div class="calendar-header">Sat</div>
+                        <div class="calendar-header text-danger">Sun</div>
+                    </div>
+                    <div class="calendar-grid">
+                        <div th:each="d : ${calendarDays}" class="calendar-cell"
+                             th:classappend="${(!d.currentMonth ? 'other-month ' : '') + (d.today ? 'is-today ' : '') + 'badge-' + d.badgeType}">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold" th:classappend="${d.weekend} ? 'text-danger' : ''" th:text="${d.dayOfMonth}">1</span>
+                                <span th:if="${d.today}" class="badge bg-primary" style="font-size:0.6rem;">Today</span>
+                            </div>
+                            <div th:each="line : ${d.details}" class="text-truncate" style="font-size:0.68rem;" th:title="${line}" th:text="${line}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

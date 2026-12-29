@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card h-100">
+                        <div class="card-header">Account Details</div>
+                        <div class="card-body small">
+                            <p class="mb-2"><strong>Full Name:</strong> <span th:text="${userEntity.fullName}">Name</span></p>
+                            <p class="mb-2"><strong>Username:</strong> <span class="font-monospace" th:text="${userEntity.username}">user</span></p>
+                            <p class="mb-2"><strong>Email:</strong> <span th:text="${userEntity.email}">email</span></p>
+                            <p class="mb-2"><strong>Role:</strong> <span class="badge bg-primary" th:text="${userEntity.role.displayName}">Role</span></p>
+                            <p class="mb-2" th:if="${studentProfile != null}"><strong>Roll Number:</strong> <span th:text="${studentProfile.rollNumber}">R</span></p>
+                            <p class="mb-2" th:if="${teacherProfile != null}"><strong>Employee ID:</strong> <span th:text="${teacherProfile.employeeId}">E</span></p>
+                            <p class="mb-0" th:if="${userEntity.lastLoginAt != null}"><strong>Last Login:</strong> <span th:text="${#temporals.format(userEntity.lastLoginAt, 'dd MMM yyyy HH:mm')}">Date</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-header">Change Password</div>
+                        <div class="card-body">
+                            <form th:action="@{/profile/password}" th:object="${passwordForm}" method="post" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Current Password *</label>
+                                    <input type="password" th:field="*{currentPassword}" class="form-control">
+                                    <div class="text-danger small" th:errors="*{currentPassword}"></div>
+                                </div>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">New Password * (min 8 chars)</label>
+                                        <input type="password" th:field="*{newPassword}" class="form-control">
+                                        <div class="text-danger small" th:errors="*{newPassword}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Confirm New Password *</label>
+                                        <input type="password" th:field="*{confirmPassword}" class="form-control">
+                                        <div class="text-danger small" th:errors="*{confirmPassword}"></div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-key me-1"></i>Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

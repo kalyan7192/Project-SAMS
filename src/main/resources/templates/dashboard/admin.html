@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Executive Hero Banner -->
+            <div class="card hero-banner mb-4">
+                <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="small text-white-50 mb-1">
+                            <i class="bi bi-database-check me-1"></i>Live MongoDB Atlas Telemetry
+                        </div>
+                        <h2 class="h4 fw-bold mb-1" th:text="${'Welcome, ' + (currentUser?.fullName ?: 'Administrator')}">Welcome</h2>
+                        <div class="small text-white-50">
+                            <span th:text="${stats.totalSubjects}">0</span> Subjects &middot;
+                            <span th:text="${stats.activeQrSessions}">0</span> Active QR Sessions &middot;
+                            <span th:text="${stats.pendingLeaves}">0</span> Pending Leave Requests
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/attendance/mark}" class="btn btn-light quick-action-pill"><i class="bi bi-check2-square me-1 text-primary"></i>Mark Attendance</a>
+                        <a th:href="@{/qr/sessions}" class="btn btn-outline-light quick-action-pill"><i class="bi bi-qr-code me-1"></i>Start QR Session</a>
+                        <a th:href="@{/reports}" class="btn btn-outline-light quick-action-pill"><i class="bi bi-download me-1"></i>Export Reports</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card kpi-info h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Active Students</div>
+                                <div class="kpi-value" th:text="${stats.totalStudents}">0</div>
+                                <a th:href="@{/admin/students}" class="small text-decoration-none fw-medium">Manage students &rarr;</a>
+                            </div>
+                            <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-mortarboard-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Faculty / Classes</div>
+                                <div class="kpi-value"><span th:text="${stats.totalTeachers}">0</span> <span class="fs-6 text-muted fw-normal">/ <span th:text="${stats.totalClasses}">0</span></span></div>
+                                <a th:href="@{/admin/teachers}" class="small text-decoration-none fw-medium">Manage faculty &rarr;</a>
+                            </div>
+                            <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-person-badge-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card kpi-success h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Overall Attendance</div>
+                                <div class="kpi-value" th:classappend="${stats.overallAttendancePercent > 0 && stats.overallAttendancePercent < lowThreshold} ? 'text-danger' : 'text-success'"
+                                     th:text="${#numbers.formatDecimal(stats.overallAttendancePercent,1,1) + '%'}">0.0%</div>
+                                <span class="small text-muted">Today: <strong th:text="${stats.todayTotal}">0</strong> entries</span>
+                            </div>
+                            <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-graph-up-arrow"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card kpi-danger h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Low Attendance</div>
+                                <div class="kpi-value text-danger" th:text="${stats.lowAttendanceCount}">0</div>
+                                <a th:href="@{/attendance/low}" class="small text-danger text-decoration-none fw-medium">Inspect alerts &rarr;</a>
+                            </div>
+                            <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row (100% MongoDB-derived via /api/analytics/admin) -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-8">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-activity me-2 text-primary"></i>14-Day Attendance Trend</span>
+                            <span class="badge bg-primary-subtle text-primary">Live Data</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container"><canvas id="adminTrendChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header"><i class="bi bi-pie-chart me-2 text-success"></i>Today's Breakdown</div>
+                        <div class="card-body">
+                            <div class="chart-container"><canvas id="adminStatusChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-header"><i class="bi bi-bar-chart-line me-2 text-info"></i>Class-wise Attendance Comparison</div>
+                        <div class="card-body">
+                            <div class="chart-container"><canvas id="adminClassChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-bell-fill me-2 text-danger"></i>Below <span th:text="${lowThreshold}">75</span>%</span>
+                            <a th:href="@{/attendance/low}" class="small text-decoration-none fw-medium">View All &rarr;</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div th:if="${#lists.isEmpty(lowAlerts)}" class="empty-state py-4">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <p class="mb-0 small">No low attendance alerts right now.</p>
+                            </div>
+                            <div th:unless="${#lists.isEmpty(lowAlerts)}" class="table-responsive">
+                                <table class="table table-hover mb-0 small">
+                                    <thead><tr><th>Student</th><th>Subject</th><th class="text-end">%</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="a : ${lowAlerts}">
+                                        <td>
+                                            <div class="fw-semibold" th:text="${a.studentName}">Name</div>
+                                            <div class="text-muted" th:text="${a.rollNumber}">Roll</div>
+                                        </td>
+                                        <td><span class="badge bg-body-tertiary text-body border" th:text="${a.subjectCode}">CS101</span></td>
+                                        <td class="text-end fw-bold text-danger tabular-nums"
+                                            th:text="${#numbers.formatDecimal(a.percentage,1,1) + '%'}">0%</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Logs -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-shield-check me-2 text-primary"></i>Recent System Activity</span>
+                    <a th:href="@{/admin/activity-logs}" class="small text-decoration-none fw-medium">Full Audit Trail &rarr;</a>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${#lists.isEmpty(recentLogs)}" class="empty-state py-4">
+                        <i class="bi bi-journal-text"></i>
+                        <p class="mb-0 small">No activity logs recorded yet.</p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(recentLogs)}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Description</th></tr></thead>
+                            <tbody>
+                            <tr th:each="log : ${recentLogs}">
+                                <td class="text-nowrap text-muted tabular-nums" th:text="${#temporals.format(log.timestamp, 'dd MMM HH:mm')}">Time</td>
+                                <td><span class="fw-semibold" th:text="${log.actorUsername}">user</span>
+                                    <span class="badge bg-body-tertiary text-body border ms-1" th:text="${log.actorRole}">ROLE</span></td>
+                                <td><span class="badge bg-primary-subtle text-primary" th:text="${log.action}">ACT</span></td>
+                                <td th:text="${log.description}">Desc</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadDashboardCharts('/api/analytics/admin', 'adminTrendChart', 'adminStatusChart', 'adminClassChart');
+    });
+</script>
+</body>
+</html>

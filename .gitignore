@@ -1,0 +1,19 @@
+# Maven build outputs
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Secrets & Environment Files (NEVER commit credentials)
+*.env
+.env
+.env.*
+!.env.example
+atlas-credentials.env
+
+# IDE & OS
+.DS_Store
+*.iml
+.idea/
+.classpath
+.project
+.settings/
+*.log

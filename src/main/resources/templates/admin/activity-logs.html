@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Activity Logs')}"></head>
+<body>
+<div class="sams-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div class="sams-sidebar-backdrop" id="samsBackdrop"></div>
+    <div class="sams-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+        <main class="sams-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <form th:action="@{/admin/activity-logs}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold mb-1">Search</label>
+                            <input type="text" name="q" class="form-control form-control-sm" th:value="${q}" placeholder="Actor, action, or description...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Entity Type</label>
+                            <select name="entityType" class="form-select form-select-sm">
+                                <option value="">All Entities</option>
+                                <option th:each="et : ${entityTypes}" th:value="${et}" th:text="${et}" th:selected="${et == selectedEntityType}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Filter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">System Audit Logs (<span th:text="${logsPage.totalElements}">0</span>)</div>
+                <div class="card-body p-0">
+                    <div th:if="${logsPage.isEmpty()}" class="empty-state">
+                        <i class="bi bi-shield-check"></i><p class="mb-0">No activity logs found.</p>
+                    </div>
+                    <div th:unless="${logsPage.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead class="table-light">
+                            <tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Description</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="log : ${logsPage.content}">
+                                <td class="text-nowrap text-muted" th:text="${#temporals.format(log.timestamp, 'dd MMM yyyy HH:mm:ss')}">Time</td>
+                                <td><span class="fw-semibold" th:text="${log.actorUsername}">user</span>
+                                    <span class="badge bg-light text-dark border ms-1" th:text="${log.actorRole}">ROLE</span></td>
+                                <td><span class="badge bg-primary-subtle text-primary" th:text="${log.action}">ACT</span></td>
+                                <td><span class="font-monospace small" th:text="${log.entityType}">ENTITY</span></td>
+                                <td th:text="${log.description}">Description</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${logsPage.totalPages > 1}">
+                    <span class="small text-muted">Page <span th:text="${logsPage.number + 1}">1</span> of <span th:text="${logsPage.totalPages}">1</span></span>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" th:classappend="${logsPage.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/activity-logs(page=${logsPage.number - 1},q=${q},entityType=${selectedEntityType})}">Prev</a>
+                        </li>
+                        <li class="page-item" th:classappend="${logsPage.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/activity-logs(page=${logsPage.number + 1},q=${q},entityType=${selectedEntityType})}">Next</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
