@@ -44,24 +44,28 @@ All secrets and database credentials are supplied via environment variables — 
 ## Running the Project
 
 ### Using Maven
+
 ```bash
 set -a && source .env && set +a
 mvn spring-boot:run
 ```
 
 ### Using Helper Scripts
+
 - **macOS / Linux**: `./run.sh`
 - **Windows**: `run.bat`
 
 ### Using VS Code
+
 1. Open the project folder in VS Code.
 2. Install the recommended Java and Spring Boot extensions.
 3. Configure your environment file and launch with **F5** (Run and Debug).
 
 ### First-Run Setup
+
 Open `http://localhost:8080` in your browser. If no administrator exists yet, the app opens a one-time setup page to create the first Admin account securely, then disables that page automatically.
 
-*(Optional sample data is disabled by default and is only loaded if you explicitly activate the `seed` Spring profile with `SAMS_DEMO_PASSWORD` set, or use the admin settings page on an empty dataset.)*
+_(Optional sample data is disabled by default and is only loaded if you explicitly activate the `seed` Spring profile with `SAMS_DEMO_PASSWORD` set, or use the admin settings page on an empty dataset.)_
 
 ## Running Tests
 

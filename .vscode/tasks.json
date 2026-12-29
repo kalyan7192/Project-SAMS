@@ -2,17 +2,21 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Automatic Git Commit and Push",
-      "type": "process",
+      "label": "SAMS Auto Git Sync",
+      "type": "shell",
       "command": "/bin/bash",
       "args": ["${workspaceFolder}/.vscode/auto-sync.sh"],
       "runOptions": {
         "runOn": "folderOpen",
         "instanceLimit": 1
       },
+      "isBackground": true,
+      "problemMatcher": [],
       "presentation": {
-        "reveal": "always",
+        "reveal": "never",
         "panel": "dedicated",
+        "focus": false,
+        "showReuseMessage": false,
         "clear": false
       }
     }
